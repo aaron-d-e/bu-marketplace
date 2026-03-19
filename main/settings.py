@@ -40,14 +40,16 @@ if not SECRET_KEY:
         )
 
 # Allow production domain and all Vercel preview URLs (*.vercel.app)
-_allowed = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'bu-marketplace.vercel.app').split(',') if h.strip()]
+_allowed = [h.strip() for h in os.getenv(
+    'ALLOWED_HOSTS', 'bu-marketplace.vercel.app').split(',') if h.strip()]
 if os.getenv('VERCEL'):
     _allowed.append('.vercel.app')
     if os.getenv('VERCEL_URL'):
         _allowed.append(os.getenv('VERCEL_URL'))
 ALLOWED_HOSTS = _allowed
 
-_origins = [o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', 'https://bu-marketplace.vercel.app').split(',') if o.strip()]
+_origins = [o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS',
+                                         'https://bu-marketplace.vercel.app').split(',') if o.strip()]
 if os.getenv('VERCEL') and os.getenv('VERCEL_URL'):
     _origins.append('https://' + os.getenv('VERCEL_URL'))
 CSRF_TRUSTED_ORIGINS = _origins
@@ -117,7 +119,8 @@ WSGI_APPLICATION = 'main.wsgi.application'
 # On Vercel static build (build.sh runs migrate/collectstatic), use SQLite so we don't
 # need the Postgres driver during build. At runtime (wsgi) we use Postgres from DATABASE_URL.
 if os.getenv('VERCEL') and len(sys.argv) > 1 and sys.argv[1] in ('collectstatic', 'migrate', 'makemigrations'):
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
+    DATABASES = {'default': {
+        'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
 else:
     DATABASES = {
         'default': dj_database_url.config(
@@ -172,7 +175,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles_build" / "static"
 
 # Supabase Storage Configuration (S3-compatible)
-SUPABASE_URL = os.getenv('SUPABASE_URL', 'https://nvumdffvsysdmpruyhyu.supabase.co')
+SUPABASE_URL = os.getenv(
+    'SUPABASE_URL', 'https://nvumdffvsysdmpruyhyu.supabase.co')
 SUPABASE_KEY = os.getenv('SUPABASE_KEY')
 SUPABASE_PROJECT_ID = os.getenv('SUPABASE_PROJECT_ID', 'nvumdffvsysdmpruyhyu')
 
