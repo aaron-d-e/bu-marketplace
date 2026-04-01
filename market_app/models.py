@@ -2,12 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.core.files.storage import storages
 
-
-def get_profile_storage():
-    """Return the profile_images storage backend."""
-    return storages["profile_images"]
 
 class Product(models.Model):
     # many products connected to one user
@@ -16,7 +11,7 @@ class Product(models.Model):
     description = models.TextField(null=True)
     category = models.ForeignKey('Category', null=True, on_delete=models.CASCADE)
     price = models.FloatField(null=False)
-    image = models.ImageField(null=True)
+    image = models.ImageField(upload_to='product-images/', null=True)
     sold = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -61,8 +56,7 @@ class UserProfile(models.Model):
         related_name='profile'
     )
     profile_image = models.ImageField(
-        storage=get_profile_storage,
-        upload_to='',
+        upload_to='profile-images/',
         null=True,
         blank=True
     )
@@ -89,14 +83,18 @@ class UserProfile(models.Model):
 
 
 @receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
+def create_user_profile(sender, instance, created, raw, **kwargs):
     """Auto-create UserProfile when User is created."""
+    if raw:
+        return
     if created:
         UserProfile.objects.create(user=instance)
 
 
 @receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
+def save_user_profile(sender, instance, raw, **kwargs):
     """Ensure profile exists for existing users."""
+    if raw:
+        return
     if not hasattr(instance, 'profile'):
         UserProfile.objects.create(user=instance)

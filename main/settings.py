@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 from pathlib import Path
 import os
 import sys
-import dj_database_url
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -116,17 +115,12 @@ WSGI_APPLICATION = 'main.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-# On Vercel static build (build.sh runs migrate/collectstatic), use SQLite so we don't
-# need the Postgres driver during build. At runtime (wsgi) we use Postgres from DATABASE_URL.
-if os.getenv('VERCEL') and len(sys.argv) > 1 and sys.argv[1] in ('collectstatic', 'migrate', 'makemigrations'):
-    DATABASES = {'default': {
-        'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
-else:
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=os.environ.get('DATABASE_URL'),
-            conn_max_age=600)  # connection pooling
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
+}
 
 
 AUTHENTICATION_BACKENDS = [
@@ -174,39 +168,13 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles_build" / "static"
 
-# Supabase Storage Configuration (S3-compatible)
-SUPABASE_URL = os.getenv(
-    'SUPABASE_URL', 'https://nvumdffvsysdmpruyhyu.supabase.co')
-SUPABASE_KEY = os.getenv('SUPABASE_KEY')
-SUPABASE_PROJECT_ID = os.getenv('SUPABASE_PROJECT_ID', 'nvumdffvsysdmpruyhyu')
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
-# Django Storages - S3 compatible settings for Supabase
+# Django Storages
 STORAGES = {
     "default": {
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": {
-            "bucket_name": "product-images",
-            "endpoint_url": f"https://{SUPABASE_PROJECT_ID}.supabase.co/storage/v1/s3",
-            "access_key": os.getenv('SUPABASE_S3_ACCESS_KEY'),
-            "secret_key": os.getenv('SUPABASE_S3_SECRET_KEY'),
-            "region_name": "us-east-1",
-            "default_acl": "public-read",
-            "querystring_auth": False,
-            "custom_domain": f"{SUPABASE_PROJECT_ID}.supabase.co/storage/v1/object/public/product-images",
-        },
-    },
-    "profile_images": {
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": {
-            "bucket_name": "profile-images",
-            "endpoint_url": f"https://{SUPABASE_PROJECT_ID}.supabase.co/storage/v1/s3",
-            "access_key": os.getenv('SUPABASE_S3_ACCESS_KEY'),
-            "secret_key": os.getenv('SUPABASE_S3_SECRET_KEY'),
-            "region_name": "us-east-1",
-            "default_acl": "public-read",
-            "querystring_auth": False,
-            "custom_domain": f"{SUPABASE_PROJECT_ID}.supabase.co/storage/v1/object/public/profile-images",
-        },
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
